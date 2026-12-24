@@ -1,0 +1,10 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "PrimitivePurity",
+  "theorem_names": [
+    "PrimitivePurity.primitivePurity",
+    "PrimitivePurity.primitivePurity_frobenius",
+    "PrimitivePurity.primitivePurity_infinite"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

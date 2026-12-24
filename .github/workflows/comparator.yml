@@ -1,0 +1,60 @@
+name: Comparator
+
+on:
+  workflow_dispatch:
+
+jobs:
+  comparator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free runner disk space
+        run: |
+          set -Eeuo pipefail
+          if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+            sudo docker image prune --all --force > /dev/null || true
+          fi
+          df -h .
+          available_kib="$(df -Pk . | awk 'NR==2 {print $4}')"
+          # 16 GB of swap below, plus about 25 GB for the build
+          test "$available_kib" -ge 43000000
+
+      - name: Add swap (one file needs about 22 GB while compiling)
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 16G /swapfile-lean && sudo chmod 600 /swapfile-lean
+          sudo mkswap /swapfile-lean && sudo swapon /swapfile-lean
+
+      - name: Install bubblewrap for lake comparator's sandbox
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq bubblewrap >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      # No build cache here: the comparator builds this repository itself, inside its sandbox, from a clean
+      # checkout (its requirement 3). Only Mathlib, a trusted dependency, is downloaded pre-built.
+      - name: Download pre-built Mathlib
+        run: lake exe cache get
+
+      - name: Comparator (statements, axioms; Lean's kernel, leanchecker --paranoid, nanoda, con-leche, con-ron)
+        # lean4lean, the sixth kernel of `--paranoid`, needs about 70 GB, more than a hosted runner has;
+        # its result is recorded in the README.
+        run: |
+          export PATH="$(lean --print-prefix)/bin:$PATH"
+          lake comparator --config ci/comparator-ci.json --json > comparator-report.json
+          python3 -c "import json,sys; r=json.load(open('comparator-report.json')); print(r['judgement']); sys.exit(r['judgement']!='accepted')"
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: comparator-report
+          path: comparator-report.json

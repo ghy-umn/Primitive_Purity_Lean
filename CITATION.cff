@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite the paper (preferred citation) and, if appropriate, this repository."
+title: "Primitive purity for Frobenius modules over prisms, in Lean"
+abstract: "A Lean 4 formalization of Theorems 3.23 and 3.29 of H. Guo, Ogus's conjecture on F-isocrystals (arXiv:2606.22637v1)."
+type: software
+authors:
+  - family-names: Guo
+    given-names: Haoyang
+repository-code: "https://github.com/ghy-umn/Primitive_Purity_Lean"
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - Mathlib
+  - prismatic cohomology
+  - F-isocrystals
+  - formalization
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Guo
+      given-names: Haoyang
+  title: "Ogus's conjecture on F-isocrystals"
+  year: 2026
+  identifiers:
+    - type: doi
+      value: "10.48550/arXiv.2606.22637"
+    - type: other
+      value: "arXiv:2606.22637"
+  url: "https://arxiv.org/abs/2606.22637"

@@ -1,0 +1,31 @@
+name = "PrimitivePurity"
+version = "0.1.0"
+defaultTargets = ["PrimitivePurity"]
+# Mathlib is written for Lean's module system and these files are not. This silences Lake's warning
+# about that ("consider adding `module`"), which it would otherwise repeat for every file.
+allowNonModules = true
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+# Pinned to match AxiomMath/Stacks (literature inputs come from there).
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "6b934b0b2183659763bd0716608b0d4dd9a81cb4"
+
+[[require]]
+name = "Stacks"
+git = "https://github.com/AxiomMath/Stacks.git"
+rev = "0fda22615cc667db43a1f335ab21abba659c976e"
+
+[[lean_lib]]
+name = "PrimitivePurity"
+
+# The three theorem statements with their proofs left open: the challenge for `lake comparator`
+# (see README). Not a default target.
+[[lean_lib]]
+name = "Challenge"
