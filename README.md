@@ -1,6 +1,6 @@
 # Primitive purity for Frobenius modules over prisms, in Lean
 
-A machine-checked formalization in [Lean 4](https://lean-lang.org/) of Theorem 3.23 and, under one additional
+Below is a machine-checked formalization in [Lean 4](https://lean-lang.org/) of Primitive Purity of Frobenius modules, namely Theorem 3.23 and, under one additional
 hypothesis, Theorem 3.29 of
 
 > Haoyang Guo, *Ogus's conjecture on F-isocrystals*, [arXiv:2606.22637v1](https://arxiv.org/abs/2606.22637v1).
@@ -9,16 +9,12 @@ Both are stated for oriented prisms: `I = (d)` with a chosen generator `d` (devi
 to this case Zariski-locally).
 
 - **Theorem 3.23** (primitive purity at finite level), in its linear and its Frobenius form: for a transversal
-  regular prism `(A, (d))` and `n ∈ ℕ`, a fully faithful functor `F` from tuples `𝒢_{(A,I),n}` to reflexive modules
-  over `A/pⁿA` whose composite with the tensor product functor is isomorphic to the identity (so `F` is a section of
-  the tensor product functor), given by `F(X) = M_ét ∩ ∏ M_𝔭`. In the Frobenius form it is defined on Frobenius
-  tuples and preserves Frobenius heights.
+  regular prism `(A, (d))` and `n ∈ ℕ`, there is a fully faithful functor `F` from tuples `𝒢_{(A,I),n}` to reflexive modules
+  over `A/pⁿA`, given by `F(X) = M_ét ∩ ∏ M_𝔭`, whose composite with the tensor product functor is isomorphic to the identity. In the Frobenius form, this functor is defined on Frobenius tuples and preserves Frobenius heights.
 - **Theorem 3.29** (primitive purity at infinite level), **under the additional hypothesis that the Frobenius `φ_A`
   of the prism is finite**: a faithful, height-preserving functor from Frobenius tuples at infinite level to
-  saturated Frobenius modules over `A`, with the étale comparison and the local injections of the paper. The
-  hypothesis is added because the printed proof has gaps for arbitrary prisms (errata E19, E20); under it the proof
-  is repaired. No counterexample to the unrestricted statement is known. The hypothesis holds for framed regular prisms
-  (Proposition 2.8(i) of the paper), for example the Breuil–Kisin prism.
+  saturated Frobenius modules over `A`, satisfying the étale comparison and the local injections.
+  The additional hypothesis holds for framed regular prisms (Proposition 2.8(i) of the paper).
 
 Every proof is complete: there is no `sorry` outside `Challenge/` (which holds the statements to compare against,
 see below), and the theorems depend only on the three standard axioms of Lean's mathematics library (`propext`,
@@ -37,10 +33,10 @@ mechanically. The theorem files import the proof files, and the last line of one
 (`PrimitivePurity/Proofs/InfiniteLevel.lean`) raises the priority of an instance, which the comment there explains.
 What makes it safe not to read the proof files is the comparator (below): it checks that each statement,
 elaborated with only the definition files imported, is exactly the one proved. The statements also use Mathlib's
-definitions; the reading guide explains those that occur.
+definitions, and the reading guide explains those when they occur.
 
-Comments in the Lean files and the docs cite the paper by line numbers of `Ogus.tex`, the TeX source of
-arXiv:2606.22637v1 (on the arXiv page: "TeX source"), and by the numbers of definitions and theorems.
+Comments in the Lean files and the docs cite the paper by line numbers of `Ogus.tex` (namely the TeX source of
+arXiv:2606.22637v1), and also by the numbers of definitions and theorems.
 
 | Paper | Lean file | Lean name |
 |---|---|---|
@@ -56,9 +52,8 @@ arXiv:2606.22637v1 (on the arXiv page: "TeX source"), and by the numbers of defi
 
 The other modules contain proofs: `PrimitivePurity/Proofs/FiniteLevel.lean` (Theorem 3.23),
 `PrimitivePurity/Proofs/InfiniteLevel.lean` (Theorem 3.29, and at its end the instance-priority line mentioned
-above), and supporting lemmas under `PrimitivePurity/Proofs/`. `PrimitivePurity/Examples/` shows that the hypotheses
-can be satisfied: the Breuil–Kisin prism `(ℤ_p⟦X⟧, (X − p))` is an oriented transversal regular prism, and its
-Frobenius is finite.
+above), and supporting lemmas under `PrimitivePurity/Proofs/`. In addition, `PrimitivePurity/Examples/` shows that the hypotheses
+can be satisfied at the Breuil–Kisin prism `(ℤ_p⟦X⟧, (X − p))`.
 
 ## The three theorems
 
@@ -191,11 +186,14 @@ from two proof files (unused variable names, `letI` where `let` would do); they 
 last command prints the axioms of the three theorems and of the Breuil–Kisin example; each line must read
 `[propext, Classical.choice, Quot.sound]`.
 
-**Comparator.** [`Challenge/`](Challenge) contains the three theorem files as the author approved them: they import
-only the definition files, and their proofs are `sorry`. Lean's comparator, built into Lake, builds the challenge
-and the library separately and checks that the library's theorems have exactly these statements, including every
-definition they use, recursively; that they use no axioms beyond the three standard ones; and that Lean's kernel
-accepts the proofs. Its guarantee assumes a clean build, which it performs itself inside a sandbox, so run it in a
+**Lean comparator.** [`Challenge/`](Challenge) contains the three theorem files as the author approved them: they import
+only the definition files, and their proofs are `sorry`. This is because, Lean's comparator, built into Lake, builds the challenge
+and the library separately and checks the following mechanically: 
+(1) the library's theorems have exactly the same statements as those in challenge, including every
+definition they use, recursively;
+(2) the library use no axioms beyond the three standard ones;
+(3) and that Lean's kernel accepts the proofs. 
+Its guarantee assumes a clean build, which it performs itself inside a sandbox, so run it in a
 fresh clone after `lake exe cache get` only:
 
 ```sh
@@ -223,7 +221,7 @@ workflows add swap space and are slow.
 The formalization recorded 21 errata in the printed text ([`docs/ERRATA.md`](docs/ERRATA.md)): 16 confirmed by an
 independent check (3 of them typos) and 5 candidates (3 of them typos). None affects the statement of Theorem 3.23:
 the steps of its proof that they concern are repaired. Two (E19, E20) are gaps in the proof of Theorem 3.29 for
-arbitrary prisms, which is why the Lean statement assumes that `φ_A` is finite.
+arbitrary prisms, which is why the Lean statement assumes that the Frobenius structure `φ_A` of the prism `(A,I)` is finite.
 
 The Lean statements differ from the printed text in 10 deliberate ways (V1–V10) and fix 5 readings of text that
 leaves a choice (U1–U5); [`docs/DEVIATIONS.md`](docs/DEVIATIONS.md) lists them, and the places where the Lean proofs
@@ -247,22 +245,35 @@ library's `StacksFrontier` tier, which is written by AI agents and not yet revie
 else, their proofs are checked by Lean's kernel. They are used only in proofs: no statement or definition file
 imports the Stacks library. Everything else beyond Mathlib is proved in this repository.
 
-## How this formalization was made
+## How this formalization was made, aka acknowledgement
+This is an experimental project of the author trying to lean-formalize an elementary yet cornerstone part of his preprint [arXiv:2606.22637v1]. Different from some fields of mathematics, p-adic geometry has become extremely technical with new theories being built in the neck-breaking fast way. For the author, understanding the main ideas of an article in his field is usually not impossible if with patience, yet being technically capable with the details has become a slow process and often comes with flaws. So it becomes a realistic problem, for him and likely for any researcher/reader, to both capture the main ideas of the article, and put a faith on the correctness of the technical development.
 
-The Lean code was written by AI agents under the author's direction, following Scott Armstrong's workflow for
+The Lean formalization offers a great tool to potentially solve the second problem, and with the capability of LLMs nowadays, it becomes even possible to achieve it in a minimalistic way. This leads to the author's attempt to work out a lean verification from his article, which could be technical yet light (no infinity category, no condensed mathematics, but just commutative algebra over p-adic rings). 
+And after the entire process, it is a delight to see the results mentioned above formally verified, up to acceptable mistakes and errors.
+The conclusion is that it is definitely a doable task to achieve a Lean formulation for the results in this article with the help of AI, yet the human still bear the mission of checking the correctness of the Lean statements and definitions.
+The latter does not produce a big problem for this project due to its algebraic nature, but honestly could be a demanding task for those topics that assume or build more complicated mathematical theories (for example those relies on infinite category). 
+
+Now we explain the workflow.
+The Lean code of this formalization was written entirely by AI agents under the author's direction, following Scott Armstrong's workflow for
 formalizing research papers with AI agents
 ([LeanAutoformalizationSkills](https://github.com/scottnarmstrong/LeanAutoformalizationSkills), CC BY 4.0). Its
 central rule is that the statements are fixed independently of the proofs. AI agents drafted the Lean statements
-and every definition they use; independent AI audits compared them with the paper; the author reviewed them side by
-side with the paper, decided every deviation and reading, and approved them. Proof development ran alongside this
-review, but the final proofs were attached only to the approved statement files: a script compared them with the
+and every definition they use; independent AI audits compared them with the paper.
+Then the author reviewed the Lean statements side by
+side with the paper, decided every deviation and reading, and approved them.
+Here, it worth mentioning that it took the author several days of normal working hours to review the statements and the definitions in this project, in order to ensure that they are correctly formulated in Lean. Yet considering the author had zero background in Lean code beforehand, this process is not really that slow.
+
+At the same time, proof development ran alongside this
+review by AI agents, but the final proofs were attached only to the approved statement files: a script compared them with the
 approved files byte for byte, and Lean's comparator confirmed independently that the library proves exactly the
 approved statements. (The files published here differ from the approved ones only in comments, with the author's
-approval.) A final independent audit reviewed the result.
+approval.) A final independent audit reviewed the result. This entire process took a little more than two weeks of continuous work.
 
 AI tools used: [Claude Code](https://claude.com/claude-code) (Anthropic; Claude Opus 5.5) coordinated the work, ran
 audits and wrote some of the proofs; [OpenAI Codex](https://openai.com/codex/) (GPT-6.2) drafted statements, most of
 the proofs, and audits.
+
+Finally, the author thanks Wiesława Nizioł for mentioning the workflow of Armstrong in her social media, and thanks Zhiling Gu for helping the author set up the compute server and for explaining technical stuff.
 
 ## License and citation
 
@@ -272,7 +283,7 @@ If you use this formalization, please cite the paper and, if appropriate, this r
 [`CITATION.cff`](CITATION.cff)):
 
 ```bibtex
-@misc{Guo2026Ogus,
+@misc{Guo26,
   author        = {Guo, Haoyang},
   title         = {Ogus's conjecture on {F}-isocrystals},
   year          = {2026},
