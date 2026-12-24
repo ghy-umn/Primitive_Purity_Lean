@@ -29,25 +29,36 @@ jobs:
           set -Eeuo pipefail
           # Only remove preinstalled, unused SDKs on disposable hosted runners.
           if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
-            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+            sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /usr/share/swift \
+              /usr/local/share/boost /opt/hostedtoolcache
             sudo docker image prune --all --force > /dev/null || true
           fi
-          df -h .
+          df -h . /mnt 2>/dev/null || df -h .
 
       - name: Add swap (one file, PrimitivePurity/Defs/BaseChangeFrob.lean, needs about 22 GB while compiling)
         run: |
           set -Eeuo pipefail
-          # Enough swap for 32 GiB of memory in all (hosted runners have about 7 GiB for private repositories,
-          # 16 GiB for public ones), and room for it plus about 15 GB for the build.
-          ram_gib=$(( $(awk '/^MemTotal/ {print $2}' /proc/meminfo) / 1048576 ))
-          swap_gib=$(( 32 - ram_gib ))
-          if (( swap_gib < 8 )); then swap_gib=8; fi
-          avail_gib=$(( $(df -Pk . | awk 'NR==2 {print $4}') / 1048576 ))
-          echo "RAM ${ram_gib} GiB, swap ${swap_gib} GiB, free disk ${avail_gib} GiB, $(nproc) cores"
-          test "$avail_gib" -ge $(( swap_gib + 15 ))
+          # RAM plus swap should reach 32 GiB (at least 26). Hosted runners have about 7 GiB of RAM for private
+          # repositories and 16 GiB for public ones. The swap file goes on the runner's scratch disk /mnt when
+          # that is a separate disk; the build itself needs about 13 GB in the workspace.
+          free_gib() { echo $(( $(df -Pk "$1" | awk 'NR==2 {print $4}') / 1048576 )); }
           sudo swapoff -a || true
-          sudo fallocate -l "${swap_gib}G" /swapfile-lean && sudo chmod 600 /swapfile-lean
-          sudo mkswap /swapfile-lean && sudo swapon /swapfile-lean
+          if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then sudo rm -f /mnt/swapfile /swapfile; fi
+          ram_gib=$(( $(awk '/^MemTotal/ {print $2}' /proc/meminfo) / 1048576 ))
+          want=$(( 32 - ram_gib )); need=$(( 26 - ram_gib )); build_gib=13
+          if (( need < 4 )); then need=4; fi
+          if (( want < need )); then want=$need; fi
+          ws_gib=$(free_gib .)
+          if [[ -d /mnt ]] && [[ "$(stat -c %d /mnt)" != "$(stat -c %d .)" ]]; then
+            swapfile=/mnt/swapfile-lean; room=$(( $(free_gib /mnt) - 1 ))
+          else
+            swapfile=/swapfile-lean; room=$(( ws_gib - build_gib ))
+          fi
+          swap_gib=$(( want < room ? want : room ))
+          echo "RAM ${ram_gib} GiB, $(nproc) cores, workspace free ${ws_gib} GiB; swap ${swap_gib} GiB at ${swapfile} (room ${room}, want ${want}, need ${need})"
+          if (( swap_gib < need || ws_gib < build_gib )); then echo "not enough disk for swap and build"; exit 1; fi
+          sudo fallocate -l "${swap_gib}G" "$swapfile" && sudo chmod 600 "$swapfile"
+          sudo mkswap "$swapfile" && sudo swapon "$swapfile"
           free -g
 
       - name: Install elan
