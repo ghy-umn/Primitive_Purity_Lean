@@ -174,8 +174,8 @@ Proof: `:= by exact …` in [`PrimitivePurity/Infinite/Statements/Thm329.lean`](
 
 ## Checking it yourself
 
-Requirements: Linux or macOS, about 12 GB of disk, and 32 GB of RAM (one file needs about 22 GB while it
-compiles). Install Lean's version manager [elan](https://github.com/leanprover/elan); it reads the pinned Lean
+Requirements: Linux or macOS, about 12 GB of disk, 32 GB of RAM (one file needs about 22 GB while it compiles),
+and git 2.29 or later (this repository uses SHA-256 commit ids). Install Lean's version manager [elan](https://github.com/leanprover/elan); it reads the pinned Lean
 version (`v4.37.0-rc1`) from `lean-toolchain`. Then:
 
 ```sh

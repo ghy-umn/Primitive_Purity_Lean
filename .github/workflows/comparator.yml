@@ -3,12 +3,26 @@ name: Comparator
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   comparator:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@v4
+      # A plain clone instead of actions/checkout, which cannot yet fetch SHA-256 repositories such as this one.
+      # The token is passed per command and not stored in .git/config.
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -Eeuo pipefail
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c http.extraHeader="Authorization: Basic $auth" clone --depth 1 --branch "$GITHUB_REF_NAME" \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          git log -1 --format='%H %s'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 
       - name: Free runner disk space
         run: |
@@ -18,15 +32,22 @@ jobs:
             sudo docker image prune --all --force > /dev/null || true
           fi
           df -h .
-          available_kib="$(df -Pk . | awk 'NR==2 {print $4}')"
-          # 16 GB of swap below, plus about 25 GB for the build
-          test "$available_kib" -ge 43000000
 
-      - name: Add swap (one file needs about 22 GB while compiling)
+      - name: Add swap (one file, PrimitivePurity/Defs/BaseChangeFrob.lean, needs about 22 GB while compiling)
         run: |
+          set -Eeuo pipefail
+          # Enough swap for 32 GiB of memory in all (hosted runners have about 7 GiB for private repositories,
+          # 16 GiB for public ones), and room for it plus about 15 GB for the build.
+          ram_gib=$(( $(awk '/^MemTotal/ {print $2}' /proc/meminfo) / 1048576 ))
+          swap_gib=$(( 32 - ram_gib ))
+          if (( swap_gib < 8 )); then swap_gib=8; fi
+          avail_gib=$(( $(df -Pk . | awk 'NR==2 {print $4}') / 1048576 ))
+          echo "RAM ${ram_gib} GiB, swap ${swap_gib} GiB, free disk ${avail_gib} GiB, $(nproc) cores"
+          test "$avail_gib" -ge $(( swap_gib + 15 ))
           sudo swapoff -a || true
-          sudo fallocate -l 16G /swapfile-lean && sudo chmod 600 /swapfile-lean
+          sudo fallocate -l "${swap_gib}G" /swapfile-lean && sudo chmod 600 /swapfile-lean
           sudo mkswap /swapfile-lean && sudo swapon /swapfile-lean
+          free -g
 
       - name: Install bubblewrap for lake comparator's sandbox
         run: |
