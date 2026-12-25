@@ -1,4 +1,6 @@
 # Primitive purity for Frobenius modules over prisms, in Lean
+[![Build and axioms](https://github.com/ghy-umn/Primitive_Purity_Lean/actions/workflows/build.yml/badge.svg)](https://github.com/ghy-umn/Primitive_Purity_Lean/actions/workflows/build.yml)
+[![Comparator](https://github.com/ghy-umn/Primitive_Purity_Lean/actions/workflows/comparator.yml/badge.svg)](https://github.com/ghy-umn/Primitive_Purity_Lean/actions/workflows/comparator.yml)
 
 Below is a machine-checked formalization in [Lean 4](https://lean-lang.org/) of Primitive Purity of Frobenius modules, namely Theorem 3.23 and, under one additional
 hypothesis, Theorem 3.29 of
